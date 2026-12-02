@@ -1,0 +1,35 @@
+<section class="cl-pane" {{#unless show.ending}}hidden{{/unless}}>
+{{#if show.ending}}
+  <p class="cui-sub cl-sub">GM only. How devastated the world is at the awakening. The score adds {{#if threatOn}}every Atlas region's {{threatNoun}} level, {{/if}}clocks you mark as counting toward the ending, and your own entries below. Higher is worse.</p>
+  <div class="cui-card cl-card">
+    <div class="cl-row"><span>Score <strong class="cl-big">{{endingScore.total}}</strong> <span class="cui-sub cl-sub">{{#if threatOn}}{{threatNoun}} {{endingScore.blight}} + {{/if}}clocks {{endingScore.clocks}} + entries {{endingScore.entries}}</span></span>
+      <span class="cl-right">Tier: <strong class="cl-big">{{endingTier}}</strong>{{#if endingOverridden}} <span class="cui-sub cl-sub">(your call; the score says {{endingByScore}})</span>{{/if}}</span></div>
+    <div class="cl-row cl-tiers">{{#each endingTiers}}<span class="cui-pill cl-tag {{#if current}}cl-tier-on{{/if}}">{{name}}{{#if max}} ≤ {{max}}{{/if}}</span>{{/each}}
+      <label class="cl-right">Tier <select data-change="endingOverride">{{#each tierOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label></div>
+  </div>
+
+  <h3 class="cl-heading">Your entries</h3>
+  <div class="cui-toolbar cl-toolbar">
+    <input type="number" name="endingDelta" value="1" step="1" title="Points: positive is worse, negative is better">
+    <input type="text" name="endingReason" placeholder="Cult camp cleared at the frontier (-3)" class="cl-grow">
+    <button class="cui-btn" type="button" data-action="addEndingEntry"><i class="fa-solid fa-plus"></i> Add</button>
+  </div>
+  {{#unless hasEndingEntries}}<p class="cl-empty">None yet. Record what the party did or failed to do: camps cleared, heralds slain, villages lost.</p>{{/unless}}
+  <ul class="cl-plain">{{#each endingEntries}}<li data-entry-id="{{id}}"><strong>{{deltaLabel}}</strong> {{reason}} <span class="cui-sub cl-sub">{{date}}</span> <a data-action="removeEndingEntry" title="Remove"><i class="fa-solid fa-trash"></i></a></li>{{/each}}</ul>
+
+  {{#if threatOn}}
+  <h3 class="cl-heading">{{threatName}} by region</h3>
+  {{#unless hasEndingBlight}}<p class="cl-empty">Campaign Atlas isn't active or has no regions.</p>{{/unless}}
+  <div class="cl-row">{{#each endingBlight}}<span class="cui-pill cl-tag">{{name}}: {{level}}</span>{{/each}}</div>
+  {{/if}}
+
+  <h3 class="cl-heading">Clocks that count</h3>
+  {{#unless hasEndingClocks}}<p class="cl-empty">None. Give a clock a weight under "Counts toward the ending" (Clocks tab, pencil).</p>{{/unless}}
+  <ul class="cl-plain">{{#each endingClocks}}<li>{{name}}: {{value}}/{{size}} × {{weight}} = <strong>{{points}}</strong></li>{{/each}}</ul>
+
+  {{#if hasFront}}
+  <h3 class="cl-heading">The front <span class="cui-sub cl-sub">(colors the ending; not counted)</span></h3>
+  <ul class="cl-plain">{{#each frontClocks}}<li>{{name}}: {{value}}/{{size}}</li>{{/each}}</ul>
+  {{/if}}
+{{/if}}
+</section>

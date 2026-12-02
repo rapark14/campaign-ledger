@@ -1,0 +1,83 @@
+<section class="cl-pane cl-overview" {{#unless show.overview}}hidden{{/unless}}>
+{{#if show.overview}}
+  {{#if ov.alerts.length}}
+  <ul class="cl-alerts">
+    {{#each ov.alerts}}<li class="cl-alert-{{level}}"><i class="fa-solid {{icon}}"></i> {{text}}{{#if tab}} <a data-action="switchTab" data-tab="{{tab}}">{{go}}</a>{{/if}}</li>{{/each}}
+  </ul>
+  {{/if}}
+
+  <div class="cl-ov-grid">
+    {{#if ov.charter}}
+    <article class="cl-ov-card cl-ov-charter">
+      <header>
+        {{#if ov.charter.crest}}<img class="cl-crest" src="{{ov.charter.crest}}" alt="">{{else}}<span class="cl-crest cl-crest-blank" style="--crest:{{ov.charter.color}}"><i class="fa-solid fa-shield-halved"></i></span>{{/if}}
+        <div><h3>{{ov.charter.name}}</h3><span class="cui-sub cl-sub">{{ov.charter.sub}}</span></div>
+        {{#if isGM}}<button type="button" class="cui-btn cl-icon-btn" data-action="editCharterIdentity" title="Name the charter and choose its crest"><i class="fa-solid fa-pen"></i></button>{{/if}}
+      </header>
+      <dl class="cl-ov-facts">
+        <div title="{{ov.charter.treasuryTip}}"><dt>Treasury</dt><dd><b>{{ov.charter.treasury}}</b> {{#if ov.charter.trend}}<span class="cl-trend {{ov.charter.trendClass}}">{{ov.charter.trend}}</span>{{/if}}</dd></div>
+        <div title="Paid in when each bastion turn ends: rooms' income ({{ov.charter.income}})"><dt>Income a turn</dt><dd>{{ov.charter.income}}</dd></div>
+        <div title="Owed every {{ov.charter.turnDays}} days: tax {{ov.charter.tax}}, upkeep and wages {{ov.charter.upkeep}}"><dt>Costs a turn</dt><dd>{{ov.charter.costs}}</dd></div>
+        <div title="Income minus tax, upkeep and wages each bastion turn"><dt>Net a turn</dt><dd class="{{#if ov.charter.netBad}}cl-bad{{else}}cl-good{{/if}}">{{ov.charter.net}}</dd></div>
+        <div title="{{ov.charter.turnTip}}"><dt>Next turn</dt><dd>{{ov.charter.turn}}</dd></div>
+        {{#if ov.charter.hirelings}}<div title="{{ov.charter.hirelingTip}}"><dt>Hirelings</dt><dd>{{ov.charter.hirelings}}</dd></div>{{/if}}
+        {{#if ov.charter.threats}}<div title="Threat clocks against the charter (raiders, thieves, rot...); a full clock strikes"><dt>Threats</dt><dd class="{{#if ov.charter.threatDanger}}cl-bad{{/if}}">{{ov.charter.threats}}</dd></div>{{/if}}
+        {{#if ov.charter.underway}}<div title="Rooms being built and projects in progress"><dt>Underway</dt><dd>{{ov.charter.underway}}</dd></div>{{/if}}
+      </dl>
+      <footer><button class="cui-btn" type="button" data-action="openCharterHouse"><i class="fa-solid fa-chess-rook"></i> Charter House</button>
+        <button class="cui-btn" type="button" data-action="switchTab" data-tab="charter"><i class="fa-solid fa-landmark"></i> Dues and facilities</button></footer>
+    </article>
+    {{else}}{{#if isGM}}
+    <article class="cl-ov-card"><header><div><h3>The charter</h3></div></header>
+      <p class="cl-empty">No charter yet. Grant it from the Charter tab when the party gets one.</p>
+      <footer><button class="cui-btn" type="button" data-action="switchTab" data-tab="charter"><i class="fa-solid fa-landmark"></i> Charter tab</button></footer></article>
+    {{/if}}{{/if}}
+
+    <article class="cl-ov-card">
+      <header><div><h3>The party</h3><span class="cui-sub cl-sub">{{ov.partySub}}</span></div></header>
+      {{#if ov.party.length}}
+      <ul class="cl-ov-party">
+        {{#each ov.party}}
+        <li class="{{#if down}}cl-down{{/if}}"><img src="{{img}}" alt=""><span class="cl-ov-name">{{name}}</span>
+          <span class="cl-hpbar" title="Hit points {{hp}} of {{hpMax}}{{#if hpTemp}}, {{hpTemp}} temporary{{/if}}"><i style="width:{{hpPct}}%"></i><b>{{hp}}/{{hpMax}}</b></span>
+          {{#if deathFails}}<span class="cui-pill bad cl-pill cl-bad" title="Failed death saves that last until a long rest">{{deathFails}} failed</span>{{/if}}
+          {{#if training}}<span class="cui-pill cl-pill" title="Training with a faction trainer">{{training}}</span>{{/if}}</li>
+        {{/each}}
+      </ul>
+      {{else}}<p class="cl-empty">{{#if isGM}}No characters on the roster yet. Add them on the Party tab.{{else}}No characters yet.{{/if}}</p>{{/if}}
+      {{#if isGM}}<footer><button class="cui-btn" type="button" data-action="switchTab" data-tab="party"><i class="fa-solid fa-users"></i> Party</button></footer>{{/if}}
+    </article>
+
+    {{#if ov.professions}}
+    <article class="cl-ov-card cl-ov-wide">
+      <header><div><h3>Professions</h3><span class="cui-sub cl-sub">Ranks, what each can craft right now, and materials on hand</span></div></header>
+      {{#if ov.professions.length}}
+      <table class="cui-table cl-table cl-ov-prof">
+        <thead><tr><th>Character</th><th>Professions</th><th title="Recipes whose rank, materials, reagent and coin are all there now">Can craft now</th><th title="Gathered materials in the satchel, by category">Materials</th></tr></thead>
+        <tbody>
+          {{#each ov.professions}}
+          <tr><td><strong>{{name}}</strong></td>
+            <td>{{#each profs}}<span class="cui-pill cl-pill" title="{{label}}: {{rankLabel}} (rank {{rank}}){{#if next}}, {{points}} of {{next}} points to the next rank{{/if}}">{{label}} · {{rankLabel}}</span> {{/each}}{{#unless profs.length}}<span class="cui-sub cl-sub">None</span>{{/unless}}</td>
+            <td title="{{craftTip}}">{{#if recipes}}<b>{{craftable}}</b> of {{recipes}} recipe{{#unless oneRecipe}}s{{/unless}}{{#if readyNames}}<div class="cui-sub cl-sub">{{readyNames}}</div>{{/if}}{{else}}<span class="cui-sub cl-sub">No recipes</span>{{/if}}</td>
+            <td>{{#if materials}}{{materials}}{{else}}<span class="cui-sub cl-sub">Empty satchel</span>{{/if}}{{#if reagents}}<div class="cui-sub cl-sub">{{reagents}} reagent{{#unless oneReagent}}s{{/unless}}</div>{{/if}}{{#if haul}}<div class="cui-sub cl-sub" title="Haul slots used of the character's carrying capacity">{{haul}}</div>{{/if}}</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{else}}<p class="cl-empty">No characters with professions yet.</p>{{/if}}
+      <footer><button class="cui-btn" type="button" data-action="openProfessions"><i class="fa-solid fa-hammer"></i> Profession Journal</button></footer>
+    </article>
+    {{/if}}
+
+    {{#if isGM}}
+    <article class="cl-ov-card">
+      <header><div><h3>For the GM</h3></div></header>
+      <dl class="cl-ov-facts">
+        <div title="Perk changes players asked for"><dt>Approvals</dt><dd>{{#if ov.gm.approvals}}<a data-action="switchTab" data-tab="factions"><b>{{ov.gm.approvals}}</b> waiting</a>{{else}}None waiting{{/if}}</dd></div>
+        <div title="Clocks that are one segment or less from full"><dt>Clocks near full</dt><dd>{{#if ov.gm.clocks}}{{ov.gm.clocks}}{{else}}None{{/if}}</dd></div>
+        <div title="Rumors written but not yet on the board / on the board now"><dt>Rumors</dt><dd>{{ov.gm.rumorPool}} unposted · {{ov.gm.rumorPosted}} posted</dd></div>
+      </dl>
+    </article>
+    {{/if}}
+  </div>
+{{/if}}
+</section>

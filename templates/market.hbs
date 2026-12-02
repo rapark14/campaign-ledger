@@ -1,0 +1,84 @@
+<section class="cl-pane" {{#unless show.market}}hidden{{/unless}}>
+{{#if show.market}}
+{{#if isGM}}
+  <div class="cui-toolbar cl-toolbar">
+    {{#if hasVendors}}<select name="vendorPick" data-change="pickVendor">{{#each vendors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+    <button class="cui-btn" type="button" data-action="newVendor"><i class="fa-solid fa-plus"></i> New vendor</button>
+    {{#if vendor}}<button class="cui-btn" type="button" data-action="deleteVendor" title="Delete this vendor"><i class="fa-solid fa-trash"></i></button>{{/if}}
+  </div>
+  {{#unless vendor}}<p class="cl-empty">No vendors yet. Create one, then drag items onto it from the sidebar or any compendium.</p>{{/unless}}
+  {{#if vendor}}
+  <div class="cui-form cl-form">
+    <label>Name <input type="text" name="name" value="{{vendor.name}}" data-change="vendor"></label>
+    <label>Hub / location <input type="text" name="hub" value="{{vendor.hub}}" data-change="vendor"></label>
+    <label>Faction <select name="factionId" data-change="vendor">{{#each vendor.factionOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label title="Share of an item's price the vendor pays when buying from a character">Buys at % <input type="number" name="sellPct" value="{{vendor.sellPct}}" min="0" max="100" data-change="vendor"></label>
+    <label title="Hidden from players. Multiplies every price that has no override.">Price multiplier <input type="number" name="multiplier" value="{{vendor.multiplier}}" min="0.1" step="0.05" data-change="vendor"></label>
+    <label class="cui-check cl-check"><input type="checkbox" name="open" {{#if vendor.open}}checked{{/if}} data-change="vendor"> Open (players see the price list)</label>
+    <label class="cui-check cl-check"><input type="checkbox" name="gmOnly" {{#if vendor.gmOnly}}checked{{/if}} data-change="vendor"> GM only (never shown to players)</label>
+    <label class="cui-check cl-check"><input type="checkbox" name="showLocked" {{#if vendor.showLocked}}checked{{/if}} data-change="vendor"> Players see locked items and the rank they need</label>
+    <label class="cui-check cl-check" title="Counted lines with a Full level refill at dawn by rarity (Settings)"><input type="checkbox" name="restock" {{#if vendor.restock}}checked{{/if}} data-change="vendor"> Restocks at dawn</label>
+  </div>
+  {{#if vendor.hasFaction}}<p class="cui-sub cl-sub">Party standing with {{vendor.factionLabel}}: <strong>{{vendor.rankLabel}}</strong>. Final prices below already include it.</p>{{/if}}
+  {{#if vendor.refused}}<p class="cui-notice warn cl-warn"><i class="fa-solid fa-ban"></i> This vendor refuses to deal with the party at its current standing. Transactions are blocked.</p>{{/if}}
+
+  <div class="cl-drop"><i class="fa-solid fa-box-open"></i> Drop items here to add stock
+    <a class="cl-right" data-action="refreshStock" title="Re-read names, prices and rarity from the source items"><i class="fa-solid fa-rotate"></i> Refresh</a></div>
+  {{#if vendor.hasLines}}
+  <table class="cui-table cl-table cl-stock">
+    <thead><tr><th></th><th>Item</th><th>Base</th><th title="Your price in GP. Always wins over the base price and multiplier.">Override (GP)</th><th title="Blank = unlimited">Stock</th><th title="Restocks up to this at dawn, by rarity. Set automatically the first time you set a count.">Full</th><th>Needs rank</th><th title="Sold at exactly this price: no discount or markup">No rank adj.</th><th>Final</th><th></th></tr></thead>
+    <tbody>
+      {{#each vendor.lines}}
+      <tr data-stock-id="{{id}}" class="{{#if locked}}cl-locked{{/if}}">
+        <td><img class="cl-icon" src="{{img}}" alt=""></td>
+        <td>{{name}}{{#if locked}} <i class="fa-solid fa-lock" title="Locked for the party right now"></i>{{/if}}</td>
+        <td class="cl-nowrap">{{baseLabel}}</td>
+        <td><input type="number" name="overrideGp" value="{{override}}" min="0" step="any" data-change="stock"></td>
+        <td><input type="number" name="qty" value="{{qtyLabel}}" min="0" step="1" data-change="stock"></td>
+        <td><input type="number" name="full" value="{{fullLabel}}" min="0" step="1" data-change="stock"></td>
+        <td>{{#if ../vendor.hasFaction}}<select name="minRank" data-change="stock">{{#each rankOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<span class="cui-sub cl-sub">no faction</span>{{/if}}</td>
+        <td class="cl-center"><input type="checkbox" name="noDiscount" {{#if noDiscount}}checked{{/if}} data-change="stock"></td>
+        <td class="cl-nowrap"><strong>{{finalLabel}}</strong>{{#if adjust}} <span class="cui-sub cl-sub">{{adjust}}</span>{{/if}}</td>
+        <td><a data-action="removeStock" title="Remove from stock"><i class="fa-solid fa-trash"></i></a></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+
+  <h3 class="cl-heading">Transaction</h3>
+  {{#if vendor.hasCustomers}}
+  <div class="cui-toolbar cl-toolbar">
+    <label>Customer <select name="customer" data-change="pickCustomer">{{#each vendor.customers}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+    <button class="cui-btn" type="button" data-action="trade" data-mode="buy"><i class="fa-solid fa-cart-shopping"></i> Customer buys</button>
+    <button class="cui-btn" type="button" data-action="trade" data-mode="sell"><i class="fa-solid fa-coins"></i> Customer sells</button>
+  </div>
+  {{else}}<p class="cl-empty">No active characters on the roster.</p>{{/if}}
+  {{#if vendor.hasRecent}}
+  <ul class="cl-plain">{{#each vendor.recent}}<li><span class="cui-sub cl-sub">{{date}}</span> {{who}} {{verb}} {{items}} for {{total}}</li>{{/each}}</ul>
+  {{/if}}
+  {{/if}}
+{{else}}
+  {{#unless hasShops}}<p class="cl-empty">No shops are open right now.</p>{{/unless}}
+  {{#each shops}}
+  <h3 class="cl-heading">{{name}}{{#if hub}} <span class="cui-sub cl-sub">{{hub}}</span>{{/if}}</h3>
+  <p class="cui-sub cl-sub">{{#if factionLabel}}{{factionLabel}} (party standing: {{rankLabel}}). {{/if}}Buys your goods at {{sellPct}}% of their price. Ask the GM to buy or sell.</p>
+  {{#if refused}}<p class="cui-notice warn cl-warn"><i class="fa-solid fa-ban"></i> They refuse to deal with your party.</p>{{else}}
+  {{#unless hasLines}}<p class="cl-empty">Nothing for sale.</p>{{/unless}}
+  {{#if hasLines}}
+  <table class="cui-table cl-table">
+    <thead><tr><th></th><th>Item</th><th>Price</th><th>Stock</th></tr></thead>
+    <tbody>
+      {{#each lines}}
+      <tr class="{{#if locked}}cl-locked{{/if}}"><td><img class="cl-icon" src="{{img}}" alt=""></td><td>{{name}}</td>
+        <td class="cl-nowrap">{{#if locked}}<i class="fa-solid fa-lock"></i> Needs {{requiredLabel}}{{else}}<strong>{{price}}</strong>{{/if}}</td>
+        <td>{{#if soldOut}}Sold out{{else}}{{qtyLabel}}{{/if}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+  {{/if}}
+  {{/each}}
+{{/if}}
+{{/if}}
+</section>

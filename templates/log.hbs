@@ -1,0 +1,25 @@
+<section class="cl-pane" {{#unless show.log}}hidden{{/unless}}>
+{{#if show.log}}
+  <h3 class="cl-heading">Renown awards <button type="button" class="cui-btn cl-right" data-action="award"><i class="fa-solid fa-award"></i> Award renown</button></h3>
+  {{#unless hasEntries}}<p class="cl-empty">No awards yet.</p>{{/unless}}
+  {{#if older}}<p class="cui-sub cl-sub">Showing the latest 150 awards; {{older}} older ones are kept and can still be undone.</p>{{/if}}
+  <ul class="cl-list">
+    {{#each entries}}
+    <li class="cui-card cl-card {{#if undone}}cl-undone{{/if}}" data-log-id="{{id}}">
+      <div class="cl-row">
+        <span><span class="cui-pill cl-pill {{#if negative}}bad neg{{/if}}">{{amount}}</span> <strong>{{faction}}</strong> <span class="cui-sub cl-sub">{{target}}. {{date}}</span></span>
+        <span class="cl-right">{{#if undone}}<span class="cui-pill cl-tag">undone {{undoneAt}}</span>{{else}}<button class="cui-btn" type="button" data-action="undo"><i class="fa-solid fa-rotate-left"></i> Undo</button>{{/if}}</span>
+      </div>
+      {{#if reason}}<p>{{reason}}</p>{{/if}}
+      <p class="cui-sub cl-sub">{{#each lines}}{{#if auto}}<span class="cl-auto" title="{{autoLabel}}">{{name}}, {{faction}} {{delta}}: {{before}} → {{after}}</span>{{else}}<span>{{name}}: {{before}} → {{after}}</span>{{/if}}{{#unless @last}}; {{/unless}}{{/each}}</p>
+    </li>
+    {{/each}}
+  </ul>
+  <h3 class="cl-heading">Transactions</h3>
+  {{#unless hasTx}}<p class="cl-empty">No transactions yet.</p>{{/unless}}
+  {{#if hasTx}}<ul class="cl-plain">{{#each tx}}<li class="{{#if undone}}cl-undone{{/if}}" data-tx-id="{{id}}"><span class="cui-sub cl-sub">{{date}}</span> {{who}} {{verb}} {{items}} ({{vendor}}) for {{total}}
+    {{#if undone}}<span class="cui-pill cl-tag">undone {{undoneAt}}</span>{{/if}}{{#if canUndo}} <button type="button" class="cui-btn small cl-mini" data-action="undoTx" title="Undo this transaction"><i class="fa-solid fa-rotate-left"></i> Undo</button>{{/if}}</li>{{/each}}</ul>{{/if}}
+  <p class="cui-sub cl-sub">Awards and transactions beyond the latest 300 move to an archive{{#if archived}} ({{archived}} archived so far){{/if}}. Archived entries can't be undone.
+    <button type="button" class="cui-btn small cl-mini" data-action="downloadLog"><i class="fa-solid fa-download"></i> Download the full log</button></p>
+{{/if}}
+</section>

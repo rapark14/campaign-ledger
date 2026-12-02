@@ -1,0 +1,78 @@
+<section class="cl-pane" {{#unless show.charter}}hidden{{/unless}}>
+{{#if show.charter}}
+{{#unless charterGranted}}
+  {{#if isGM}}
+  <p class="cl-empty">The party has no charter yet. It's granted at the start of Act 2: one run-down room, with taxes owed from the start.</p>
+  <div class="cui-toolbar cl-toolbar"><button class="cui-btn" type="button" data-action="grantCharter"><i class="fa-solid fa-scroll"></i> Grant the charter</button></div>
+  {{else}}<p class="cl-empty">No charter yet.</p>{{/if}}
+{{else}}
+  <div class="cui-toolbar cl-toolbar"><button class="cui-btn" type="button" data-action="openCharterHouse"><i class="fa-solid fa-chess-rook"></i> Open the Charter House</button>
+    <span class="cui-sub cl-sub">The charter as a plot in the capital: rooms, treasury, projects, threats and people.</span></div>
+  <div class="cui-card cl-card">
+    <div class="cl-row">
+      <span><strong>{{charter.name}}</strong> <span class="cui-sub cl-sub">{{#if charterZone}}{{charterZone}} · {{/if}}granted {{charter.grantedDate}}</span></span>
+      {{#if isGM}}<span class="cl-right cl-nowrap">{{#if charterZone}}{{#if threatOn}}<span class="cui-pill cl-tag" title="{{threatName}} events join the table as this region's {{threatNoun}} rises">{{threatNoun}} {{charterBlight}}</span>{{/if}}{{/if}}
+        <a data-action="grantCharter" title="Edit the charter's name, tax, turn length and region"><i class="fa-solid fa-pen"></i></a></span>{{/if}}
+    </div>
+    <div class="cl-row cl-sub">Every {{charter.turnDays}} days: tax {{charterTax}}, upkeep {{charterUpkeep}}.{{#if charterArrears}} <span class="cl-warn">Arrears: {{charterArrears}}.</span>{{/if}}</div>
+    {{#if charterWarn}}<p class="cui-notice warn cl-warn"><i class="fa-solid fa-triangle-exclamation"></i> A debt notice is on the door: the last turn went unpaid.</p>{{/if}}
+    {{#if charterDanger}}<p class="cui-notice warn cl-warn"><i class="fa-solid fa-gavel"></i> {{charterStreak}} turns unpaid in a row. The collector's patience is gone.</p>{{/if}}
+    {{#if isGM}}{{#if charterHasOpen}}
+    <div class="cui-toolbar cl-toolbar">
+      {{#unless charterOpenPaid}}
+      <label>Pay {{charterDue}} from <select name="charterPayer">{{#each charterPayers}}<option value="{{id}}">{{name}} ({{wealth}})</option>{{/each}}</select></label>
+      <button class="cui-btn" type="button" data-action="payCharter"><i class="fa-solid fa-coins"></i> Pay</button>
+      {{else}}<span class="cui-sub cl-sub">This turn is paid.</span>{{/unless}}
+    </div>
+    {{/if}}{{/if}}
+  </div>
+
+  <h3 class="cl-heading">Bastion turns</h3>
+  {{#if hasTurns}}
+  <table class="cui-table cl-table">
+    <thead><tr><th>Turn</th><th>Due</th><th>Tax</th><th>Upkeep</th><th>Status</th></tr></thead>
+    <tbody>
+      {{#each charterTurns}}
+      <tr class="{{#if missed}}cl-missed{{/if}}"><td>{{n}}</td><td>{{dueLabel}}</td><td>{{taxLabel}}</td><td>{{upkeepLabel}}</td>
+        <td>{{#if paid}}<i class="fa-solid fa-check"></i> {{/if}}{{statusLabel}}{{#if paidDate}} <span class="cui-sub cl-sub">{{paidDate}}</span>{{/if}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+
+  <h3 class="cl-heading">Facilities</h3>
+  {{#unless hasFacilities}}<p class="cl-empty">One run-down room, nothing else yet.</p>{{/unless}}
+  {{#if hasFacilities}}
+  <table class="cui-table cl-table">
+    <thead><tr><th>Facility</th><th>Size</th><th>State</th><th>Upkeep</th>{{#if isGM}}<th></th>{{/if}}</tr></thead>
+    <tbody>
+      {{#each charterFacilities}}
+      <tr data-facility-id="{{id}}"><td><strong>{{name}}</strong>{{#if purpose}}<div class="cui-sub cl-sub">{{purpose}}</div>{{/if}}{{#if note}}<div class="cui-sub cl-sub">{{note}}</div>{{/if}}</td>
+        <td>{{sizeLabel}}</td>
+        <td>{{#if ../isGM}}<select data-change="facilityState">{{#each stateOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}{{stateLabel}}{{/if}}
+          {{#if readyIn}}<div class="cui-sub cl-sub">ready in {{readyIn}} day(s)</div>{{/if}}</td>
+        <td>{{upkeepGp}} gp</td>
+        {{#if ../isGM}}<td><a data-action="removeFacility" title="Remove"><i class="fa-solid fa-trash"></i></a></td>{{/if}}</tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+  {{#if isGM}}<div class="cui-toolbar cl-toolbar"><button class="cui-btn" type="button" data-action="addFacility"><i class="fa-solid fa-plus"></i> Add a facility</button>
+    <span class="cui-sub cl-sub">Upkeep counts once a facility is Ready (or Damaged).</span></div>
+
+  <h3 class="cl-heading">Charter events <span class="cui-sub cl-sub">(GM only)</span></h3>
+  <div class="cui-toolbar cl-toolbar">
+    <button class="cui-btn" type="button" data-action="rollCharterEvent"><i class="fa-solid fa-dice"></i> Roll an event</button>
+    <button class="cui-btn" type="button" data-action="editCharterEvents"><i class="fa-solid fa-list"></i> Edit the event table</button>
+    <button class="cui-btn" type="button" data-action="loadCharterEvents" title="Replace the event table with a roll table's results"><i class="fa-solid fa-file-import"></i> Load from a table</button>
+    <span class="cui-sub cl-sub">One is rolled at the start of each bastion turn.</span>
+  </div>
+  {{#unless hasCharterEvents}}<p class="cl-empty">No events yet.</p>{{/unless}}
+  <ul class="cl-plain">
+    {{#each charterEvents}}<li data-event-id="{{id}}"><span class="cui-sub cl-sub">{{date}}</span> {{#if blight}}<i class="fa-solid fa-disease" title="{{@root.threatName}} event"></i> {{/if}}{{text}}
+      <a data-action="shareCharterEvent" title="Tell the players in chat"><i class="fa-solid fa-bullhorn"></i></a></li>{{/each}}
+  </ul>
+  {{/if}}
+{{/unless}}
+{{/if}}
+</section>

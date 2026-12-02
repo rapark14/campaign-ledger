@@ -1,0 +1,38 @@
+<section class="cl-pane" {{#unless show.party}}hidden{{/unless}}>
+{{#if show.party}}
+  {{#unless hasMembers}}
+  <p class="cl-empty">No player characters yet. Characters owned by a player appear here automatically; you can also add one below.</p>
+  {{/unless}}
+  {{#if hasMembers}}
+  <table class="cui-table cl-table cl-party">
+    <thead><tr><th></th><th>Character</th><th>Status</th><th>HP</th><th title="Exhaustion">Exh</th><th title="Failed death saves{{#if persistDeath}} (kept until a long rest){{/if}}">Death</th><th>Coin</th><th>Conditions</th><th></th></tr></thead>
+    <tbody>
+      {{#each members}}
+      <tr data-actor-id="{{id}}" class="{{#if dim}}cl-dim{{/if}}">
+        <td><img class="cl-portrait" src="{{img}}" alt=""></td>
+        <td><a data-action="openSheet"><strong>{{name}}</strong></a>
+          {{#if ../hasParents}}<div class="cui-sub cl-sub">Start: {{homeLabel}} <a data-action="setHome" title="Set this character's starting subfaction"><i class="fa-solid fa-pen"></i></a></div>{{/if}}
+          {{#if training}}<div class="cui-sub cl-sub" title="{{training.factionName}}"><i class="fa-solid fa-graduation-cap"></i> {{training.label}} {{training.done}}/{{training.days}}{{#if training.awaiting}} (awaiting approval){{else}}{{#unless training.present}} (away){{/unless}}{{/if}}</div>{{/if}}</td>
+        <td><select data-change="status" data-actor-id="{{id}}">{{#each statusOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></td>
+        <td><div class="cl-bar" title="{{hp}} / {{hpMax}}{{#if hpTemp}} (+{{hpTemp}} temporary){{/if}}"><span class="cl-fill {{#if down}}cl-down{{/if}}" style="width: {{hpPct}}%"></span><span class="cl-bar-label">{{hp}}/{{hpMax}}{{#if hpTemp}} +{{hpTemp}}{{/if}}</span></div></td>
+        <td class="cl-center">{{exhaustion}}</td>
+        <td class="cl-pips">{{#each pips}}<a class="cl-pip {{#if on}}on{{/if}}" data-action="deathPip" data-n="{{n}}" title="Set failed death saves to {{n}}"></a>{{/each}}{{#if deathFails}} <a data-action="clearDeath" title="Clear (long rest)"><i class="fa-solid fa-bed"></i></a>{{/if}}</td>
+        <td class="cl-nowrap">{{wealth}}</td>
+        <td class="cui-sub cl-sub">{{conditionText}}</td>
+        <td class="cl-nowrap"><a data-action="induct" title="Induct: give a new or replacement character a share of the party's renown"><i class="fa-solid fa-handshake"></i></a>
+          <a data-action="removeFromRoster" title="Remove from the roster"><i class="fa-solid fa-user-minus"></i></a></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+  <footer class="cl-footer">
+    {{#if others.length}}
+    <select name="addActor">{{#each others}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+    <button class="cui-btn" type="button" data-action="addToRoster"><i class="fa-solid fa-user-plus"></i> Add to roster</button>
+    {{/if}}
+    {{#if hasMembers}}<button class="cui-btn" type="button" data-action="clearAllDeath" title="Clear failed death saves for everyone"><i class="fa-solid fa-bed"></i> Long rest: clear death saves</button>{{/if}}
+  </footer>
+  <p class="cui-sub cl-sub">Fallen and retired characters keep their renown and history. Only active characters receive "whole party" awards.</p>
+{{/if}}
+</section>

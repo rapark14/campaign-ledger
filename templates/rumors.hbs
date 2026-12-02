@@ -1,0 +1,35 @@
+<section class="cl-pane" {{#unless show.rumors}}hidden{{/unless}}>
+{{#if show.rumors}}
+  {{#if isGM}}
+  <div class="cui-toolbar cl-toolbar">
+    <button class="cui-btn" type="button" data-action="newRumor"><i class="fa-solid fa-plus"></i> New rumor</button>
+    <button class="cui-btn" type="button" data-action="drawRumor" title="Post a random rumor that isn't posted yet"><i class="fa-solid fa-dice"></i> Draw one</button>
+    <button class="cui-btn" type="button" data-action="importRumors" title="Add the results of a roll table as unposted rumors"><i class="fa-solid fa-file-import"></i> Import from a table</button>
+    <span class="cui-sub cl-sub">{{rumorPool}} waiting, {{rumorPosted}} posted. Players see posted rumors only, never whether they're true.</span>
+  </div>
+  {{else}}
+  <p class="cui-sub cl-sub">What people are saying. Rumors are partial, old, and sometimes wrong.</p>
+  {{/if}}
+  {{#unless hasRumors}}<p class="cl-empty">{{#if isGM}}No rumors yet. Front news from clocks rolled at dawn, bounty posters and charter visitors land here too.{{else}}Nothing heard yet.{{/if}}</p>{{/unless}}
+  <ul class="cl-list">
+    {{#each rumorList}}
+    <li class="cui-card cl-card {{#unless posted}}cl-draft{{/unless}}" data-rumor-id="{{id}}">
+      <div class="cl-row">
+        <span>“{{text}}”</span>
+        {{#if ../isGM}}
+        <span class="cl-right cl-nowrap">
+          {{#if posted}}<a data-action="unpostRumor" title="Take it down (players stop seeing it)"><i class="fa-solid fa-eye"></i></a>
+          {{else}}<a data-action="postRumor" title="Post it for the players, with a chat card"><i class="fa-solid fa-eye-slash"></i></a>{{/if}}
+          <a data-action="editRumor" title="Edit"><i class="fa-solid fa-pen"></i></a>
+          <a data-action="deleteRumor" title="Delete"><i class="fa-solid fa-trash"></i></a>
+        </span>
+        {{/if}}
+      </div>
+      <div class="cui-sub cl-sub">{{#if source}}From {{source}}{{/if}}{{#if postedDate}}{{#if source}}, {{/if}}heard {{postedDate}}{{/if}}
+        {{#if ../isGM}} · <span class="cui-pill cl-tag">{{#if posted}}posted{{else}}not posted{{/if}}</span> <span class="cui-pill cl-tag cl-truth-{{truth}}">{{truthLabel}}</span>{{/if}}</div>
+      {{#if ../isGM}}{{#if note}}<div class="cui-sub cl-sub"><em>{{note}}</em></div>{{/if}}{{/if}}
+    </li>
+    {{/each}}
+  </ul>
+{{/if}}
+</section>

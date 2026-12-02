@@ -1,0 +1,14 @@
+<section class="cl-pane" {{#unless show.professions}}hidden{{/unless}}>
+{{#if show.professions}}{{#if professions}}
+  <p class="cui-sub cl-sub">Read from Campaign Professions {{professions.version}}. Nothing here can be edited; use the Profession Journal.</p>
+  <table class="cui-table cl-table">
+    <thead><tr><th>Character</th><th>Haul slots</th><th>Professions</th></tr></thead>
+    <tbody>
+      {{#each professions.rows}}
+      <tr><td><strong>{{name}}</strong></td><td class="{{#if haulFull}}cl-warn{{/if}}">{{haul}}</td>
+        <td>{{#each profs}}<span class="cui-pill cl-pill">{{label}}: {{rank}} ({{points}})</span> {{/each}}{{#unless profs.length}}<span class="cui-sub cl-sub">None</span>{{/unless}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+{{/if}}{{/if}}
+</section>

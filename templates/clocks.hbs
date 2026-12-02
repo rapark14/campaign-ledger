@@ -1,0 +1,37 @@
+<section class="cl-pane" {{#unless show.clocks}}hidden{{/unless}}>
+{{#if show.clocks}}
+  {{#if isGM}}
+  <div class="cui-toolbar cl-toolbar"><button class="cui-btn" type="button" data-action="newClock"><i class="fa-solid fa-plus"></i> New clock</button></div>
+  {{/if}}
+  {{#unless hasClocks}}<p class="cl-empty">{{#if isGM}}No clocks yet.{{else}}Nothing to watch yet.{{/if}}</p>{{/unless}}
+  <ul class="cl-list">
+    {{#each clocks}}
+    <li class="cui-card cl-card {{#if full}}cl-full{{/if}}" data-clock-id="{{id}}">
+      <div class="cl-row">
+        <span><strong>{{name}}</strong> <span class="cui-sub cl-sub">{{value}} / {{size}}</span>
+          {{#if ../isGM}}<span class="cui-pill cl-tag">{{#if playerVisible}}players can see{{else}}GM only{{/if}}</span>{{#if dawnLabel}} <span class="cui-pill cl-tag">{{dawnLabel}}</span>{{/if}}{{#if endingLabel}} <span class="cui-pill cl-tag">{{endingLabel}}</span>{{/if}}{{#if bountyLabel}} <span class="cui-pill cl-tag">{{bountyLabel}}</span>{{/if}}{{/if}}</span>
+        {{#if ../isGM}}
+        <span class="cl-right cl-nowrap">
+          <a data-action="editClock" title="Edit"><i class="fa-solid fa-pen"></i></a>
+          <a data-action="deleteClock" title="Delete"><i class="fa-solid fa-trash"></i></a>
+        </span>
+        {{/if}}
+      </div>
+      <div class="cl-segments">
+        {{#each segments}}<a class="cl-seg {{#if on}}on{{/if}}" {{#if ../../isGM}}data-action="clockSegment" data-n="{{n}}" title="Set to {{n}} (click the last filled segment to empty it)"{{/if}}></a>{{/each}}
+      </div>
+      {{#if ../isGM}}
+      <div class="cl-row">
+        <button class="cui-btn" type="button" data-action="clockStep" data-delta="-1" title="Drain 1"><i class="fa-solid fa-minus"></i></button>
+        <button class="cui-btn" type="button" data-action="clockStep" data-delta="1" title="Fill 1"><i class="fa-solid fa-plus"></i></button>
+        <input type="number" name="amount" value="" placeholder="±n" step="1">
+        <button class="cui-btn" type="button" data-action="clockApply">Apply</button>
+        <button type="button" class="cui-btn cl-right" data-action="clockRoll" title="{{rollLabel}}"><i class="fa-solid fa-dice"></i> Roll {{formula}}</button>
+      </div>
+      {{#if note}}<p class="cui-sub cl-sub">{{note}}</p>{{/if}}
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+{{/if}}
+</section>

@@ -1,0 +1,83 @@
+<section class="cl-pane" {{#unless show.perks}}hidden{{/unless}}>
+{{#if show.perks}}
+  {{#if isGM}}
+  <h3 class="cl-heading">Waiting for approval
+    {{#if hasQueue}}<button type="button" class="cui-btn cl-right" data-action="approveAll"><i class="fa-solid fa-check-double"></i> Approve all</button>{{/if}}</h3>
+  {{#unless hasQueue}}<p class="cl-empty">Nothing waiting. Rank changes put perk changes here; nothing touches a character until you approve it.</p>{{/unless}}
+  <ul class="cl-list">
+    {{#each queue}}
+    <li class="cui-card cl-card {{#if train}}cl-train{{else}}{{#if grant}}cl-grant{{else}}cl-revoke{{/if}}{{/if}}" data-queue-id="{{id}}">
+      <div class="cl-row">
+        <span><strong>{{actorName}}</strong> {{#if train}}learns{{else}}{{#if grant}}gains{{else}}loses{{/if}}{{/if}} <strong>{{perkName}}</strong> <span class="cui-sub cl-sub">{{factionName}}, {{rankLabel}}</span>
+          {{#if auto}}<span class="cui-pill cl-tag" title="Approving adds or removes an Active Effect">effect</span>{{/if}}{{#if hasUses}}<span class="cui-pill cl-tag">uses</span>{{/if}}</span>
+        <span class="cl-right cl-nowrap">
+          <button class="cui-btn" type="button" data-action="approve"><i class="fa-solid fa-check"></i> Approve</button>
+          <button class="cui-btn" type="button" data-action="reject" title="{{#if train}}Training ends without learning it{{else}}{{#if grant}}The character doesn't get this perk{{else}}The character keeps this perk{{/if}}{{/if}}"><i class="fa-solid fa-xmark"></i> Reject</button>
+        </span>
+      </div>
+      <p>{{text}}</p>
+      {{#if note}}<p class="cui-sub cl-sub"><i class="fa-solid fa-circle-info"></i> {{note}}</p>{{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+
+  {{#unless hasPerkChars}}<p class="cl-empty">No characters to show.</p>{{/unless}}
+  {{#each perkChars}}
+  <h3 class="cl-heading">{{name}}{{#if statusLabel}} <span class="cui-pill cl-tag">{{statusLabel}}</span>{{/if}}</h3>
+  {{#unless hasPerks}}<p class="cl-empty">No renown perks yet.</p>{{/unless}}
+  <ul class="cl-list">
+    {{#each perks}}
+    <li class="cui-card cl-card" data-actor-id="{{actorId}}" data-perk-key="{{key}}">
+      <div class="cl-row">
+        <span><strong>{{name}}</strong> <span class="cui-sub cl-sub">{{factionName}}, {{rankLabel}}</span>{{#if auto}} <span class="cui-pill cl-tag" title="Applied as an Active Effect">effect</span>{{/if}}</span>
+        <span class="cl-right cl-nowrap">
+          {{#if isRequest}}
+            {{#if canRequest}}<button class="cui-btn" type="button" data-action="requestPerk" title="Mark this as requested"><i class="fa-solid fa-hand"></i> Request</button>
+            {{else}}<span class="cui-pill cl-pill" title="Available again when renown with this faction increases">Requested</span>{{#if ../../isGM}} <a data-action="releasePerk" title="Make it available again"><i class="fa-solid fa-rotate-left"></i></a>{{/if}}{{/if}}
+          {{/if}}
+          {{#if hasUses}}
+            <span class="cui-pill cl-pill" title="{{recovery}}">{{left}} / {{max}}</span>
+            {{#if canUse}}<button class="cui-btn" type="button" data-action="usePerk"><i class="fa-solid fa-bolt"></i> Use</button>{{/if}}
+            {{#if canUnuse}}<a data-action="unusePerk" title="Give one use back"><i class="fa-solid fa-rotate-left"></i></a>{{/if}}
+          {{/if}}
+        </span>
+      </div>
+      <p>{{text}}</p>
+      {{#if note}}<p class="cui-sub cl-sub"><i class="fa-solid fa-circle-info"></i> {{note}}</p>{{/if}}
+      {{#if hasTraining}}
+        {{#if trainingActive}}
+        <div class="cl-training">
+          <div class="cl-row">
+            <span><i class="fa-solid fa-graduation-cap"></i> Learning <strong>{{trainingActive.label}}</strong> <span class="cui-sub cl-sub">{{trainingActive.typeLabel}}</span></span>
+            {{#if trainingActive.awaiting}}<span class="cui-pill cl-tag">waiting for GM approval</span>{{/if}}
+            {{#if trainingActive.perkLost}}<span class="cui-pill warn cl-tag" title="Days don't count at dawn until the perk is held again">perk lost</span>{{/if}}
+          </div>
+          <div class="cl-bar"><span class="cl-fill cl-train-fill" style="width: {{trainingActive.pct}}%"></span><span class="cl-bar-label">{{trainingActive.done}} / {{trainingActive.days}} days</span></div>
+          {{#if ../../isGM}}{{#unless trainingActive.awaiting}}
+          <div class="cl-row">
+            <label class="cui-check cl-check" title="Dawn adds a day only while the character is with their trainer"><input type="checkbox" data-change="trainPresent" {{#if trainingActive.present}}checked{{/if}}> With the trainer</label>
+            <button class="cui-btn" type="button" data-action="trainDay" data-days="-1" title="Take a day back"><i class="fa-solid fa-minus"></i></button>
+            <button class="cui-btn" type="button" data-action="trainDay" data-days="1" title="Add a day"><i class="fa-solid fa-plus"></i> Day</button>
+            <button class="cui-btn" type="button" data-action="trainDay" data-days="7" title="Add a week">+7</button>
+            <button type="button" class="cui-btn cl-right" data-action="trainCancel"><i class="fa-solid fa-ban"></i> Stop</button>
+          </div>
+          {{/unless}}{{else}}
+          <p class="cui-sub cl-sub">{{#if trainingActive.present}}With the trainer: a day counts each dawn.{{else}}Away from the trainer: days are kept.{{/if}}</p>
+          {{/if}}
+        </div>
+        {{/if}}
+        {{#if canTrain}}<div class="cl-row"><button class="cui-btn" type="button" data-action="trainStart"><i class="fa-solid fa-graduation-cap"></i> Start training</button></div>{{/if}}
+        {{#if trainingBusy}}<p class="cui-sub cl-sub">Already training something else.</p>{{/if}}
+        {{#if trainingDone}}<p class="cui-sub cl-sub">Everything this trainer teaches is already known.</p>{{/if}}
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{#if hasLearned}}
+  <p class="cui-sub cl-sub cl-learned"><strong>Learned through training:</strong>
+    {{#each learned}}<span data-actor-id="{{../id}}" data-history-id="{{id}}">{{label}} <span title="{{factionName}}, {{finished}}">({{factionName}})</span>{{#if ../../isGM}}{{#if added}} <a data-action="unlearn" title="Take it back off the sheet"><i class="fa-solid fa-xmark"></i></a>{{/if}}{{/if}}</span>{{#unless @last}}; {{/unless}}{{/each}}</p>
+  {{/if}}
+  {{/each}}
+{{/if}}
+</section>

@@ -1,0 +1,20 @@
+<header class="cl-head">
+  <div class="cl-strip">
+    <span class="cl-date" title="The date and time come from Foundry's world clock"><i class="fa-solid fa-calendar-day"></i>
+      <strong>{{date.text}}</strong> <span class="cui-sub cl-sub">{{date.clock}}</span></span>
+    {{#if isGM}}
+    <button class="cui-btn" type="button" data-action="dawn" title="Advance to the next dawn and restore dawn-limited perk uses"><i class="fa-solid fa-sun"></i> Dawn</button>
+    <button class="cui-btn" type="button" data-action="setDay" title="Set which campaign day today is"><i class="fa-solid fa-flag-checkered"></i>{{#unless hasDay}} Set Day 1{{/unless}}</button>
+    <a class="cl-approvals {{#if hasPending}}cl-alert{{/if}}" data-action="switchTab" data-tab="perks" title="Perk changes waiting for your approval">Approvals: {{pendingCount}}</a>
+    {{/if}}
+  </div>
+  <nav class="cui-tabs cl-tabs">
+    {{#each tabs}}
+    <a class="cui-tab cl-tab {{#if active}}active{{/if}}" data-action="switchTab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}{{#if badge}} <span class="cl-badge">{{badge}}</span>{{/if}}</a>
+    {{/each}}
+  </nav>
+  {{#if noData}}
+  <p class="cui-notice warn cl-warn">No factions yet. Create them on the Factions tab, or enable a content module that brings them (a book port).</p>
+  {{/if}}
+  {{#each problems}}<p class="cui-notice warn cl-warn">{{this}}</p>{{/each}}
+</header>

@@ -1,0 +1,78 @@
+<section class="cl-pane" {{#unless show.renown}}hidden{{/unless}}>
+{{#if show.renown}}
+{{#if isGM}}
+  <div class="cui-toolbar cl-toolbar">
+    <button class="cui-btn" type="button" data-action="award"><i class="fa-solid fa-award"></i> Award renown</button>
+    <button class="cui-btn" type="button" data-action="newFaction"><i class="fa-solid fa-plus"></i> New faction</button>
+    <button class="cui-btn" type="button" data-action="recheck" title="Compare every character's perks with their ranks and queue any differences"><i class="fa-solid fa-rotate"></i> Re-check perks</button>
+    <button class="cui-btn" type="button" data-action="reloadData" title="Read the faction data files again"><i class="fa-solid fa-file-import"></i></button>
+    <label class="cui-check cl-check"><input type="checkbox" name="onlyInPlay" data-change="filter" {{#if onlyInPlay}}checked{{/if}}> In play only</label>
+    <label class="cui-check cl-check"><input type="checkbox" name="showArchived" data-change="filter" {{#if showArchived}}checked{{/if}}> Archived</label>
+  </div>
+  <p class="cui-sub cl-sub">{{methodLabel}}. Faction data: {{sources}}.</p>
+  <div class="cui-toolbar cl-toolbar">
+    <label title="House rule from the book's Bastion bonus: every active character counts as +1 with this faction while the charter is in its territory"><i class="fa-solid fa-scroll"></i> Charter territory
+      <select data-change="charter">{{#each charterOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    {{#if opposed}}<span class="cui-sub cl-sub" title="House rule: a character's rank with their stronger side sets how the whole other side treats them"><i class="fa-solid fa-scale-unbalanced"></i> Opposed sides: {{opposed}}</span>{{/if}}
+  </div>
+  {{#each rivalries}}
+  <div class="cui-toolbar cl-toolbar cl-rivalry" title="{{note}}">
+    <span><i class="fa-solid fa-people-arrows"></i> <strong>{{label}}</strong></span>
+    <select data-change="rivalryEra" data-rivalry-id="{{id}}">{{#each eras}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <span class="cui-sub cl-sub">{{note}}</span>
+  </div>
+  {{/each}}
+  {{#unless hasFactions}}<p class="cl-empty">No factions to show.</p>{{/unless}}
+  {{#if hasFactions}}
+  <table class="cui-table cl-table cl-renown">
+    <thead><tr><th>Faction</th><th title="Met: players can see it">Met</th><th>Party</th>
+      {{#each members}}<th class="{{#if dim}}cl-dim{{/if}}" title="{{statusLabel}}">{{name}}</th>{{/each}}<th></th></tr></thead>
+    <tbody>
+      {{#each factionRows}}
+      <tr data-faction-id="{{id}}" class="{{#if derived}}cl-parent{{/if}} {{#if archived}}cl-dim{{/if}}">
+        <td class="{{#if sub}}cl-indent{{/if}}" title="{{tip}}"><strong>{{name}}</strong>{{#if shared}} <i class="fa-solid fa-link" title="Shares its score with {{shared}}: ranks and prices use the higher score"></i>{{/if}}{{#if charter}} <i class="fa-solid fa-scroll" title="The charter is in this faction's territory: +1 for active characters"></i>{{/if}}{{#if custom}} <span class="cui-pill cl-tag">yours</span>{{/if}}{{#if archived}} <span class="cui-pill cl-tag">archived</span>{{/if}}</td>
+        <td class="cl-center"><a data-action="toggleMet" title="{{#if met}}Met: players can see this faction{{else}}Hidden from players{{/if}}"><i class="fa-solid {{#if met}}fa-eye{{else}}fa-eye-slash cl-faint{{/if}}"></i></a></td>
+        <td class="cl-cell"><span class="cl-rank {{#if partyNeg}}neg{{/if}} {{#if partyRanked}}pos{{/if}}" title="{{partyEffect}}">{{partyRank}}</span>{{#if partyMirrored}} <i class="fa-solid fa-scale-unbalanced" title="From standing with the opposed side"></i>{{/if}}{{#unless derived}} <span class="cl-score">{{partyScore}}</span>{{/unless}}</td>
+        {{#each cells}}
+        <td class="cl-cell {{#if dim}}cl-dim{{/if}}"><span class="cl-rank {{#if neg}}neg{{/if}} {{#if ranked}}pos{{/if}}" title="{{effect}}">{{rank}}</span>{{#if mirrored}} <i class="fa-solid fa-scale-unbalanced" title="From standing with the opposed side"></i>{{/if}}{{#unless ../derived}} <span class="cl-score">{{score}}{{#if bonus}}<span title="Charter bonus">+{{bonus}}</span>{{/if}}</span>{{/unless}}{{#if home}} <i class="fa-solid fa-house" title="Starting subfaction"></i>{{/if}}</td>
+        {{/each}}
+        <td class="cl-nowrap">
+          {{#unless derived}}
+          <a data-action="quickAward" data-amount="1" title="+1 to the whole party (Shift-click to open the award dialog)">+1</a>
+          <a data-action="quickAward" data-amount="2" title="+2 to the whole party">+2</a>
+          <a data-action="quickAward" data-amount="-1" title="-1 to the whole party">−1</a>
+          {{/unless}}
+          <a data-action="editFaction" title="Details, rename, archive"><i class="fa-solid fa-pen"></i></a>
+          {{#if custom}}<a data-action="deleteFaction" title="Delete this faction"><i class="fa-solid fa-trash"></i></a>{{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+{{else}}
+  {{#unless hasMet}}<p class="cl-empty">Your party hasn't made a name with any faction yet.</p>{{/unless}}
+  {{#if hasMet}}
+  {{#each playerChars}}
+  <h3 class="cl-heading">{{name}}{{#if statusLabel}} <span class="cui-pill cl-tag">{{statusLabel}}</span>{{/if}}</h3>
+  <table class="cui-table cl-table">
+    <thead><tr><th>Faction</th><th>Your standing</th><th>Party standing</th></tr></thead>
+    <tbody>
+      {{#each rows}}
+      <tr><td class="{{#if sub}}cl-indent{{/if}}"><strong>{{name}}</strong></td>
+        <td><span class="cl-rank {{#if neg}}neg{{/if}}">{{rank}}</span>{{#if hint}} <span class="cui-sub cl-sub">{{hint}}</span>{{/if}}</td>
+        <td><span class="cl-rank {{#if partyNeg}}neg{{/if}}">{{partyRank}}</span>{{#if partyHint}} <span class="cui-sub cl-sub">{{partyHint}}</span>{{/if}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/each}}
+  {{#unless hasChars}}
+  <h3 class="cl-heading">Party standing</h3>
+  <table class="cui-table cl-table"><tbody>
+    {{#each partyRows}}<tr><td class="{{#if sub}}cl-indent{{/if}}"><strong>{{name}}</strong></td><td><span class="cl-rank {{#if neg}}neg{{/if}}">{{rank}}</span>{{#if hint}} <span class="cui-sub cl-sub">{{hint}}</span>{{/if}}</td></tr>{{/each}}
+  </tbody></table>
+  {{/unless}}
+  {{/if}}
+{{/if}}
+{{/if}}
+</section>
