@@ -284,13 +284,7 @@ export async function transact({ vendorId, actorId, mode, lines }) {
       tx.totalCp += offer.unitCp * qty;
     }
     if ( !tx.lines.length ) return null;
-    for ( const l of tx.lines ) {
-      const item = actor.items.get(l.itemId);
-      const have = Number(item?.system.quantity ?? 0);
-      if ( !item ) continue;
-      if ( have - l.qty <= 0 ) await item.delete();
-      else await item.update({ "system.quantity": have - l.qty });
-    }
+    await takeItems(actor, tx.lines);
     tx.walletBefore = wallet;
     tx.walletAfter = L.cleanWallet(L.addCoins(wallet, tx.totalCp, values));
     await setWallet(actor, tx.walletAfter);
@@ -303,6 +297,24 @@ export async function transact({ vendorId, actorId, mode, lines }) {
   await say(`<h3>${esc(vendor.name)}</h3><p><strong>${esc(actor.name)}</strong> ${verb} ${items} ${prep} ${esc(vendor.name)} for <strong>${L.formatCp(tx.totalCp)}</strong>.</p>`,
     { gmOnly: vendor.gmOnly, actor });
   return tx;
+}
+
+/**
+ * Take each line's quantity off the actor's items, in one update and one delete however many lines there are.
+ * Lines naming the same item add up, and an item that reaches 0 is removed, as taking them one by one would.
+ * @param {number} [fallback]  Quantity assumed for an item without one (a missing item is skipped).
+ */
+async function takeItems(actor, lines, fallback = 0) {
+  const take = new Map();
+  for ( const l of lines ) if ( actor.items.get(l.itemId) ) take.set(l.itemId, (take.get(l.itemId) ?? 0) + l.qty);
+  const updates = [], deletes = [];
+  for ( const [id, qty] of take ) {
+    const left = Number(actor.items.get(id).system.quantity ?? fallback) - qty;
+    if ( left <= 0 ) deletes.push(id);
+    else updates.push({ _id: id, "system.quantity": left });
+  }
+  if ( updates.length ) await actor.updateEmbeddedDocuments("Item", updates);
+  if ( deletes.length ) await actor.deleteEmbeddedDocuments("Item", deletes);
 }
 
 /**
@@ -333,12 +345,7 @@ export async function undoTransaction(txId) {
         return null;
       }
     }
-    for ( const l of tx.lines ) {
-      const item = actor.items.get(l.itemId);
-      const left = Number(item.system.quantity ?? 1) - l.qty;
-      if ( left <= 0 ) await item.delete();
-      else await item.update({ "system.quantity": left });
-    }
+    await takeItems(actor, tx.lines, 1);
     await setWallet(actor, untouched ? L.cleanWallet(tx.walletBefore) : L.addCoins(wallet, tx.totalCp, values));
     const all = load("vendors");
     const v = all.find(x => x.id === tx.vendorId);
@@ -359,16 +366,20 @@ export async function undoTransaction(txId) {
       }
       purse = paid.wallet;
     }
+    // Sold items go back in one update and one create, however many lines (totals per item, as line by line).
+    const add = new Map(), make = new Map();
     for ( const l of tx.lines ) {
-      const item = actor.items.get(l.itemId);
-      if ( item ) await item.update({ "system.quantity": Number(item.system.quantity ?? 0) + l.qty });
+      if ( actor.items.get(l.itemId) ) add.set(l.itemId, (add.get(l.itemId) ?? 0) + l.qty);
       else if ( l.itemData ) {
-        const data = foundry.utils.deepClone(l.itemData);
+        const data = make.get(l.itemId) ?? foundry.utils.deepClone(l.itemData);
         data.system ??= {};
-        data.system.quantity = l.qty;
-        await actor.createEmbeddedDocuments("Item", [data], { keepId: true });
+        data.system.quantity = (make.has(l.itemId) ? data.system.quantity : 0) + l.qty;
+        make.set(l.itemId, data);
       }
     }
+    const updates = [...add].map(([id, qty]) => ({ _id: id, "system.quantity": Number(actor.items.get(id).system.quantity ?? 0) + qty }));
+    if ( updates.length ) await actor.updateEmbeddedDocuments("Item", updates);
+    if ( make.size ) await actor.createEmbeddedDocuments("Item", [...make.values()], { keepId: true });
     await setWallet(actor, purse);
   }
 

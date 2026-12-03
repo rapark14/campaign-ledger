@@ -69,8 +69,10 @@ async function catalog() {
   const seen = new Map();
   // Owned books first, so a book's copy wins over the SRD's.
   const packs = sourcePacks().sort((a, b) => (a.collection.startsWith("dnd5e.") ? 1 : 0) - (b.collection.startsWith("dnd5e.") ? 1 : 0));
-  for ( const p of packs ) {
-    const idx = await p.getIndex({ fields });
+  // All packs' indexes at once, then read in that order.
+  const indexes = await Promise.all(packs.map(p => p.getIndex({ fields })));
+  for ( const [n, p] of packs.entries() ) {
+    const idx = indexes[n];
     for ( const e of idx ) {
       if ( !["weapon", "equipment", "consumable", "tool", "loot", "container"].includes(e.type) ) continue;
       if ( !(Number(e.system?.price?.value) > 0) ) continue;

@@ -2,7 +2,7 @@
   "id": "campaign-ledger",
   "title": "Campaign Ledger",
   "description": "Faction renown, vendors and a GM dashboard for Ryan's WoW-inspired campaign: personal and party renown with ranks and perks, an approval queue, an award log with undo, a training tracker for faction trainers, rival-faction eras, vendors with rank pricing and GM-run transactions, party status with lasting failed death saves, campaign clocks that can roll themselves at dawn, bounty hunters, the party's charter (bastion turns, tax, upkeep, facilities and events), a rumor board, a GM-only ending tracker, vendor restock at dawn, and a Dawn button. Standalone. Reads faction data from any active module that provides it. Opened from the token controls on the left toolbar. Since 0.6.0: the Charter House, the charter drawn as a plot in the Horde capital with Forgotten Adventures art, with rooms, a treasury, projects, threats and hirelings.",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "authors": [
     {
       "name": "Ryan Parker"
